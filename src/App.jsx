@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import {
   collection, query, where, onSnapshot, addDoc,
@@ -27,6 +27,8 @@ const getTimestampMs = (ts) => {
 };
 
 export default function App() {
+  const hasSeededRef = useRef(false);
+
   const [currentUser, setCurrentUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -72,6 +74,7 @@ export default function App() {
       setCurrentUser(user);
       setAuthLoading(false);
       if (!user) {
+        hasSeededRef.current = false;
         setFolders([]);
         setLinks([]);
         setSelectedFolderId(null);
@@ -80,6 +83,22 @@ export default function App() {
       }
     });
     return () => unsubscribe();
+  }, []);
+
+  const seedDefaultFolders = useCallback(async (uid) => {
+    const defaults = [
+      { name: 'YouTube & Video', parentId: null, userId: uid },
+      { name: 'Work & Projects', parentId: null, userId: uid }
+    ];
+    for (const folder of defaults) {
+      await addDoc(collection(db, 'folders'), {
+        ...folder,
+        isLocked: false,
+        useMasterPin: false,
+        pinHash: null,
+        createdAt: serverTimestamp()
+      });
+    }
   }, []);
 
   // User Settings Listener (Master PIN Hash)
@@ -99,16 +118,21 @@ export default function App() {
   // Folders Listener
   useEffect(() => {
     if (!currentUser) return;
+    hasSeededRef.current = false;
     const foldersQuery = query(collection(db, 'folders'), where('userId', '==', currentUser.uid));
 
     return onSnapshot(foldersQuery, (snapshot) => {
       const fetchedFolders = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
       setFolders(fetchedFolders);
-      if (fetchedFolders.length === 0) {
-        seedDefaultFolders(currentUser.uid);
+      if (fetchedFolders.length === 0 && !hasSeededRef.current) {
+        hasSeededRef.current = true;
+        seedDefaultFolders(currentUser.uid).catch((err) => {
+          console.error("Default folder seed error:", err);
+          hasSeededRef.current = false;
+        });
       }
     }, (err) => console.error("Folders fetch error:", err));
-  }, [currentUser]);
+  }, [currentUser, seedDefaultFolders]);
 
   // Links Listener
   useEffect(() => {
@@ -119,16 +143,6 @@ export default function App() {
       setLinks(snapshot.docs.map(d => ({ id: d.id, ...d.data() })));
     }, (err) => console.error("Links fetch error:", err));
   }, [currentUser]);
-
-  const seedDefaultFolders = async (uid) => {
-    const defaults = [
-      { name: 'YouTube & Video', parentId: null, userId: uid },
-      { name: 'Work & Projects', parentId: null, userId: uid }
-    ];
-    for (const folder of defaults) {
-      await addDoc(collection(db, 'folders'), { ...folder, createdAt: serverTimestamp() });
-    }
-  };
 
   // Breadcrumb Trail
   const breadcrumbs = useMemo(() => {
