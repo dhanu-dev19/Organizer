@@ -48,16 +48,23 @@ export default async function handler(req, res) {
     await transporter.sendMail({
       from: `"LinkStack" <${process.env.GMAIL_USER}>`,
       to: email,
-      subject: 'Your LinkStack Verification Code',
-      text: `Your LinkStack 6-digit verification code is: ${otp}\n\nThis code expires in 10 minutes. If you didn't request this, you can ignore this email.`,
+      subject: `${otp} is your LinkStack verification code`,
+      text: `Your LinkStack 6-digit verification code is:\n\n${otp}\n\nThis code expires in 10 minutes. If you didn't request this, you can ignore this email.`,
       html: `
-        <div style="font-family: Arial, sans-serif; max-width: 440px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px;">
-          <h2 style="color: #0f172a; margin-top: 0;">Verify your login</h2>
-          <p style="color: #475569; font-size: 14px;">Use the 6-digit code below to finish signing in to LinkStack:</p>
-          <div style="font-size: 32px; font-weight: 800; letter-spacing: 8px; text-align: center; padding: 16px; background: #f8fafc; border-radius: 10px; color: #2563eb; margin: 20px 0;">
-            ${otp}
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; max-width: 440px; margin: 0 auto; padding: 28px; border: 1px solid #e2e8f0; border-radius: 16px; background: #ffffff;">
+          <h2 style="color: #0f172a; margin: 0 0 8px; font-size: 20px;">Verify your login</h2>
+          <p style="color: #475569; font-size: 14px; margin: 0 0 20px; line-height: 1.5;">
+            Use the 6-digit code below to finish signing in to LinkStack:
+          </p>
+          <div style="background: #f8fafc; border: 1.5px dashed #93c5fd; border-radius: 12px; padding: 18px 12px; text-align: center;">
+            <span style="font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 32px; font-weight: 800; letter-spacing: 6px; color: #2563eb; -webkit-user-select: all; user-select: all; display: inline-block;">${otp}</span>
           </div>
-          <p style="color: #64748b; font-size: 12px; margin-bottom: 0;">This code expires in 10 minutes.</p>
+          <p style="color: #64748b; font-size: 12px; text-align: center; margin: 12px 0 0;">
+            Tap and hold (or double-click) the code above to copy it.
+          </p>
+          <p style="color: #94a3b8; font-size: 12px; margin: 20px 0 0; border-top: 1px solid #f1f5f9; padding-top: 14px;">
+            This code expires in 10 minutes. If you didn't request this, you can safely ignore this email.
+          </p>
         </div>
       `,
     });
