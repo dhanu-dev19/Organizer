@@ -12,7 +12,9 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
     "firebase": "^13.1.0",
+    "firebase-admin": "^14.7.0",
     "lucide-react": "^1.61.0",
+    "nodemailer": "^11.4.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
